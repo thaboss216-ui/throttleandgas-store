@@ -61,11 +61,11 @@ export function Header({ initialStore }: HeaderProps) {
               </div>
             ) : (
               <div className="w-10 h-10 rounded-lg bg-gradient-primary flex items-center justify-center text-2xl font-bold text-white">
-                {store?.title?.[0] || 'D'}
+                {store?.title?.[0] || 'T'}
               </div>
             )}
             <span className="text-xl font-bold text-white">
-              {store?.title || 'Duster Theme'}
+              {store?.title || 'Throttle And Gas'}
             </span>
           </Link>
 
