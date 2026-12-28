@@ -6,6 +6,7 @@ import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { Tip4ServScript } from "@/components/providers/tip4serv-script";
 import { getStoreWhoami } from "@/lib/api-client";
+import { TopTicker } from "@/components/ticker";
 
 const inter = Inter({
   variable: "--font-sans",
@@ -14,7 +15,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: "Throttle And Gas - Rust Console Store",
-    description: "Throttle And Gas Rust Console kits and perks",
+  description: "Throttle And Gas Rust Console kits and perks",
   icons: {
     icon: '/duster-theme-logo.png',
   },
@@ -25,26 +26,21 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // Fetch store info server-side for SSR
   const initialStore = await getStoreWhoami();
-
   return (
     <html lang="en">
-      <body
-        className={`${inter.variable} antialiased`}
-        suppressHydrationWarning
-      >
+      <body className={`${inter.variable} antialiased`} suppressHydrationWarning>
         <QueryProvider>
           <Tip4ServScript />
           <div className="min-h-screen flex flex-col">
+            <TopTicker />
             <Header initialStore={initialStore} />
-            <main className="flex-1">
-              {children}
-            </main>
+            <main className="flex-1">{children}</main>
             <Footer initialStore={initialStore} />
           </div>
         </QueryProvider>
       </body>
     </html>
   );
+  }
 }
