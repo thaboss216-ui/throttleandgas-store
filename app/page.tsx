@@ -1,6 +1,6 @@
 import { ProductCard } from '@/components/product/product-card';
 import { getStoreWhoami } from '@/lib/api-client';
-import { ProductsGrid } from '@/components/product/products-grid';
+import { ProductsGrid } from '@/components/home/products-grid';
 import { TopContributors } from '@/components/ticker';
 import { Fireworks } from '@/components/fireworks';
 import Link from 'next/link';
