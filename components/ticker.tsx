@@ -1,27 +1,15 @@
 import { fetchFromTip4Serv } from '@/lib/api-client';
 type Payment = Record<string, any>;
 async function getPayments(): Promise<Payment[]> {
-  const paths = ['/store/payments?per_page=100', '/store/payments', '/store/payments?max_page=100'];
-  for (const path of paths) {
-    try {
-      const res: any = await fetchFromTip4Serv(path);
-      if (!res?.ok) continue;
-      const data: any = await res.json();
-      const list = Array.isArray(data) ? data : data?.data || data?.payments || [];
-      if (!Array.isArray(list) || !list.length) continue;
-      const paid = list.filter((p: Payment) => {
-        const s = String(p.status || '').toLowerCase();
-        return (s.includes('paid') || s.includes('complete') || s.includes('success')) && Number(p.amount ?? p.total ?? 0) > 0;
-      });
-      if (paid.length) return paid;
-    } catch {}
-  }
-  return [];
+  const res: any = await fetchFromTip4Serv('/store/payments');
+  if (!res?.ok) return [];
+  const data: any = await res.json();
+  const list = data?.payments || data?.data || [];
+  return list.filter((p: Payment) => ['processed','paid','complete','completed','success'].includes(String(p.status || '').toLowerCase()) && Number(p.amount ?? 0) > 0);
 }
-const nameOf = (p: Payment) => p.username || p.identifiers?.discord_username || p.player_name || p.name || 'A player';
-const amountOf = (p: Payment) => Number(p.amount ?? p.total ?? 0);
-const productOf = (p: Payment) => p.cart?.[0]?.name || p.cart?.[0]?.title || p.product_name || p.product?.title || p.product?.name || 'a kit';
-const dateOf = (p: Payment) => { const v = p.date ?? p.created_at ?? p.paid_at ?? 0; const n = Number(v); return new Date(n > 0 && n < 10000000000 ? n * 1000 : v); };
+const nameOf = (p: Payment) => p.username || 'A player';
+const productOf = (p: Payment) => typeof p.cart === 'string' ? p.cart : p.cart?.[0]?.name || 'a kit';
+const dateOf = (p: Payment) => new Date(Number(p.date) * 1000);
 export async function TopTicker() {
   const payments = await getPayments();
   if (!payments.length) return null;
@@ -32,7 +20,7 @@ export async function TopContributors() {
   const payments = await getPayments();
   if (!payments.length) return null;
   const now = new Date();
-  const agg = (list: Payment[]) => { const m = new Map<string, { name: string; total: number }>(); for (const p of list) { const n = nameOf(p); const cur = m.get(n) || { name: n, total: 0 }; cur.total += amountOf(p); m.set(n, cur); } return [...m.values()].sort((a, b) => b.total - a.total).slice(0, 5); };
+  const agg = (list: Payment[]) => { const m = new Map<string, { name: string; total: number }>(); for (const p of list) { const n = nameOf(p); const cur = m.get(n) || { name: n, total: 0 }; cur.total += Number(p.amount ?? 0); m.set(n, cur); } return [...m.values()].sort((a, b) => b.total - a.total).slice(0, 5); };
   const month = agg(payments.filter((p) => { const d = dateOf(p); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); }));
   const all = agg(payments);
   const List = ({ title, rows }: { title: string; rows: { name: string }[] }) => rows.length ? (<div style={{ flex: 1, minWidth: 220 }}><h3 style={{ margin: '0 0 8px' }}>{title}</h3><ol style={{ margin: 0, paddingLeft: 22 }}>{rows.map((r, i) => <li key={i}>{i === 0 ? '👑 ' : ''}{r.name}</li>)}</ol></div>) : null;
