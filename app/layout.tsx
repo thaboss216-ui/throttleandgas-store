@@ -13,8 +13,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Duster Theme - Premium Gaming Products",
-  description: "Your one-stop shop for premium gaming products, VIP ranks, and exclusive perks",
+  title: "Throttle And Gas - Rust Console Store",
+    description: "Throttle And Gas Rust Console kits and perks",
   icons: {
     icon: '/duster-theme-logo.png',
   },
