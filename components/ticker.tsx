@@ -1,9 +1,9 @@
-import { apiFetch } from '@/lib/api-client';
+import { fetchFromTip4Serv } from '@/lib/api-client';
 
 type Payment = Record<string, any>;
 async function getPayments(): Promise<Payment[]> {
   try {
-    const data: any = await apiFetch('/store/payments?max_page=100');
+    const data: any = await fetchFromTip4Serv('/store/payments?max_page=100').then(r=>r.json());
     const list = Array.isArray(data) ? data : data?.data || data?.payments || [];
     return Array.isArray(list) ? list.filter((p: Payment) => !p.status || String(p.status).toLowerCase().includes('paid') || String(p.status).toLowerCase().includes('complete') || String(p.status).toLowerCase().includes('success')) : [];
   } catch { return []; }
